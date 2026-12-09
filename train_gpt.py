@@ -147,6 +147,42 @@ def exchange_counts(send_counts: Tensor) -> Tensor:
     dist.all_to_all_single(recv_counts, send_counts.contiguous())
     return recv_counts
 
+
+def broadcast_zero_params(param_groups, zero_stage: int) -> None:
+    if zero_stage != 1:
+        return
+    world_size = dist.get_world_size()
+    for group in param_groups:
+        for i, param in enumerate(group["params"]):
+            owner = i % world_size
+            dist.broadcast(param.data, src=owner)
+
+
+class ZeroOneAdam(torch.optim.Adam):
+    def __init__(self, *args, zero_stage: int = 0, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.zero_stage = zero_stage
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        if self.zero_stage != 1 or not distributed_active():
+            return super().step(closure)
+        world_size = dist.get_world_size()
+        rank = dist.get_rank()
+        non_owned_grads = []
+        for group in self.param_groups:
+            for i, param in enumerate(group["params"]):
+                if i % world_size != rank and param.grad is not None:
+                    non_owned_grads.append((param, param.grad))
+                    param.grad = None
+        try:
+            loss = super().step(closure)
+        finally:
+            for param, grad in non_owned_grads:
+                param.grad = grad
+        broadcast_zero_params(self.param_groups, self.zero_stage)
+        return loss
+
 # -----------------------------
 # HYPERPARAMETERS
 # -----------------------------
@@ -195,6 +231,7 @@ class Hyperparameters:
     logit_softcap = float(os.environ.get("LOGIT_SOFTCAP", 30.0))
     use_param_aware_moe = bool(int(os.environ.get("USE_PARAM_AWARE_MOE", "0")))
     use_expert_parallel = bool(int(os.environ.get("USE_EXPERT_PARALLEL", "0")))
+    zero_stage = int(os.environ.get("ZERO_STAGE", "0"))
     moe_router_type = os.environ.get("MOE_ROUTER_TYPE", "param").lower().replace("-", "_")
     num_experts = int(os.environ.get("NUM_EXPERTS", 1024))
     moe_top_k = int(os.environ.get("MOE_TOP_K", 32))
@@ -299,6 +336,7 @@ class Muon(torch.optim.Optimizer):
         backend_steps: int,
         nesterov: bool = True,
         reduce_updates: bool = True,
+        zero_stage: int = 0,
     ):
         super().__init__(
             params,
@@ -310,6 +348,7 @@ class Muon(torch.optim.Optimizer):
                 reduce_updates=reduce_updates,
             ),
         )
+        self.zero_stage = zero_stage
 
     @torch.no_grad()
     def step(self, closure=None):
@@ -331,6 +370,22 @@ class Muon(torch.optim.Optimizer):
             backend_steps = group["backend_steps"]
             nesterov = group["nesterov"]
             reduce_updates = group["reduce_updates"]
+
+            if self.zero_stage == 1:
+                for i, p in enumerate(params):
+                    if i % world_size != rank or p.grad is None:
+                        continue
+                    g = p.grad
+                    state = self.state[p]
+                    if "momentum_buffer" not in state:
+                        state["momentum_buffer"] = torch.zeros_like(g)
+                    buf = state["momentum_buffer"]
+                    buf.mul_(momentum).add_(g)
+                    if nesterov:
+                        g = g.add(buf, alpha=momentum)
+                    g = muonize_grad(g, steps=backend_steps)
+                    p.add_(g.to(dtype=p.dtype), alpha=-lr)
+                continue
 
             total_params = sum(int(p.numel()) for p in params)
             updates_flat = torch.zeros(total_params, device=params[0].device, dtype=torch.bfloat16)
@@ -360,6 +415,7 @@ class Muon(torch.optim.Optimizer):
                 p.add_(g, alpha=-lr)
                 curr += p.numel()
 
+        broadcast_zero_params(self.param_groups, self.zero_stage)
         return loss
 
 
@@ -1627,6 +1683,8 @@ def main() -> None:
     args = Hyperparameters()
     if args.moe_router_type not in {"param", "linear"}:
         raise ValueError(f"MOE_ROUTER_TYPE must be param or linear, got {args.moe_router_type!r}")
+    if args.zero_stage not in {0, 1}:
+        raise ValueError(f"ZERO_STAGE must be 0 or 1, got {args.zero_stage}")
     zeropower_via_newtonschulz5 = torch.compile(zeropower_via_newtonschulz5)
     zeropower_via_newtonschulz5_batched = torch.compile(zeropower_via_newtonschulz5_batched)
 
@@ -1652,6 +1710,10 @@ def main() -> None:
         dist.init_process_group(backend="nccl", device_id=device)
         dist.barrier()
     master_process = rank == 0
+    if args.zero_stage == 1 and not distributed:
+        raise ValueError("ZERO_STAGE=1 requires torchrun/distributed launch")
+    if args.zero_stage == 1 and args.use_expert_parallel:
+        raise ValueError("ZERO_STAGE=1 is not compatible with USE_EXPERT_PARALLEL=1")
     if args.use_expert_parallel:
         if not distributed:
             raise ValueError("USE_EXPERT_PARALLEL=1 requires torchrun/distributed launch")
@@ -1829,11 +1891,12 @@ def main() -> None:
     if base_model.skip_weights.numel() > 0:
         scalar_params.append(base_model.skip_weights)
     token_lr = args.tied_embed_lr if args.tie_embeddings else args.embed_lr
-    optimizer_tok = torch.optim.Adam(
+    optimizer_tok = ZeroOneAdam(
         [{"params": [base_model.tok_emb.weight], "lr": token_lr, "base_lr": token_lr}],
         betas=(args.beta1, args.beta2),
         eps=args.adam_eps,
         fused=True,
+        zero_stage=args.zero_stage,
     )
     optimizer_muon = Muon(
         matrix_params,
@@ -1841,14 +1904,16 @@ def main() -> None:
         momentum=args.muon_momentum,
         backend_steps=args.muon_backend_steps,
         reduce_updates=args.muon_reduce_updates,
+        zero_stage=args.zero_stage,
     )
     for group in optimizer_muon.param_groups:
         group["base_lr"] = args.matrix_lr
-    optimizer_scalar = torch.optim.Adam(
+    optimizer_scalar = ZeroOneAdam(
         [{"params": scalar_params, "lr": args.scalar_lr, "base_lr": args.scalar_lr}],
         betas=(args.beta1, args.beta2),
         eps=args.adam_eps,
         fused=True,
+        zero_stage=args.zero_stage,
     )
     optimizers: list[torch.optim.Optimizer] = [optimizer_tok, optimizer_muon, optimizer_scalar]
     if local_expert_matrix_params:
@@ -1871,11 +1936,12 @@ def main() -> None:
         )
         optimizers.append(optimizer_expert_scalar)
     if base_model.lm_head is not None:
-        optimizer_head = torch.optim.Adam(
+        optimizer_head = ZeroOneAdam(
             [{"params": [base_model.lm_head.weight], "lr": args.head_lr, "base_lr": args.head_lr}],
             betas=(args.beta1, args.beta2),
             eps=args.adam_eps,
             fused=True,
+            zero_stage=args.zero_stage,
         )
         optimizers.insert(1, optimizer_head)
 
@@ -1904,7 +1970,10 @@ def main() -> None:
         f"head_lr:{args.head_lr if base_model.lm_head is not None else 0.0} "
         f"matrix_lr:{args.matrix_lr} scalar_lr:{args.scalar_lr}"
     )
-    log0(f"muon_config:backend_steps:{args.muon_backend_steps} 3d_impl:{args.muon_3d_impl} reduce_updates:{args.muon_reduce_updates}")
+    log0(
+        f"muon_config:backend_steps:{args.muon_backend_steps} 3d_impl:{args.muon_3d_impl} "
+        f"reduce_updates:{args.muon_reduce_updates} zero_stage:{args.zero_stage}"
+    )
     log0(
         f"optimizer_params:muon:{sum(p.numel() for p in matrix_params)} "
         f"scalar_adam:{sum(p.numel() for p in scalar_params)} "
@@ -1957,12 +2026,13 @@ def main() -> None:
     def save_checkpoint(step: int, final_val_loss: float | None = None, final_val_bpb: float | None = None) -> None:
         if not args.save_checkpoint:
             return
-        if distributed and not args.use_expert_parallel and not master_process:
+        shard_checkpoint = args.use_expert_parallel or (distributed and args.zero_stage == 1)
+        if distributed and not shard_checkpoint and not master_process:
             return
         checkpoint_dir = Path(args.checkpoint_dir)
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
         checkpoint_name = args.wandb_run_name or args.run_id
-        rank_suffix = f"_rank{rank:03d}" if args.use_expert_parallel else ""
+        rank_suffix = f"_rank{rank:03d}" if shard_checkpoint else ""
         payload = {
             "step": step,
             "model_state_dict": base_model.state_dict(),
@@ -1973,10 +2043,11 @@ def main() -> None:
             "rank": rank,
             "world_size": world_size,
             "expert_parallel": args.use_expert_parallel,
+            "zero_stage": args.zero_stage,
         }
         checkpoint_path = checkpoint_dir / f"{checkpoint_name}_step{step:06d}{rank_suffix}.pt"
         torch.save(payload, checkpoint_path)
-        latest_path = checkpoint_dir / (f"latest_rank{rank:03d}.pt" if args.use_expert_parallel else "latest.pt")
+        latest_path = checkpoint_dir / (f"latest_rank{rank:03d}.pt" if shard_checkpoint else "latest.pt")
         torch.save(payload, latest_path)
         log0(f"checkpoint_saved:{checkpoint_path} bytes:{checkpoint_path.stat().st_size}")
 
@@ -2199,15 +2270,23 @@ def main() -> None:
         if stop_after_step is None and reached_cap:
             stop_after_step = step
 
+    rank_peak_allocated = torch.cuda.max_memory_allocated() // 1024 // 1024
+    rank_peak_reserved = torch.cuda.max_memory_reserved() // 1024 // 1024
+    peak_allocated = rank_peak_allocated
+    peak_reserved = rank_peak_reserved
+    if distributed:
+        peak_memory = torch.tensor([rank_peak_allocated, rank_peak_reserved], device=device, dtype=torch.int64)
+        dist.all_reduce(peak_memory, op=dist.ReduceOp.MAX)
+        peak_allocated, peak_reserved = (int(v) for v in peak_memory.cpu().tolist())
     log0(
-        f"peak memory allocated: {torch.cuda.max_memory_allocated() // 1024 // 1024} MiB "
-        f"reserved: {torch.cuda.max_memory_reserved() // 1024 // 1024} MiB"
+        f"peak memory allocated: {peak_allocated} MiB reserved: {peak_reserved} MiB "
+        f"(max across ranks; rank0={rank_peak_allocated}/{rank_peak_reserved} MiB)"
     )
     if wandb_run is not None:
         wandb_run.log(
             {
-                "memory/peak_allocated_mib": torch.cuda.max_memory_allocated() // 1024 // 1024,
-                "memory/peak_reserved_mib": torch.cuda.max_memory_reserved() // 1024 // 1024,
+                "memory/peak_allocated_mib": peak_allocated,
+                "memory/peak_reserved_mib": peak_reserved,
             },
             step=step,
         )
