@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-12-10T07:32:44.309820+00:00",
+  "gpu_info": "0, NVIDIA L40, 49140 MiB, 580.105.08\n1, NVIDIA L40, 49140 MiB, 580.105.08\n2, NVIDIA L40, 49140 MiB, 580.105.08\n3, NVIDIA L40, 49140 MiB, 580.105.08\n4, NVIDIA L40, 49140 MiB, 580.105.08\n5, NVIDIA L40, 49140 MiB, 580.105.08\n6, NVIDIA L40, 49140 MiB, 580.105.08\n7, NVIDIA L40, 49140 MiB, 580.105.08\n",
+  "torch_info": "2.11.0+cu130 13.0",
+  "train_gpt_sha256": "c32ac3d49fdb68a31b02d11fe0cd377889d4058fde988f6741beb0383a9a09d9",
+  "benchmark_sha256": "67c9ec4a215de81de7635841e19e08ba92d20184b4b27c6812f5064129e0f29f",
+  "args": {
+    "data_path": "data/datasets/synthetic_sp1024",
+    "tokenizer_path": "data/tokenizers/fineweb_1024_bpe.model",
+    "out_dir": "results/l40_repeat",
+    "batch_tokens": "[786432]",
+    "zero_stages": "[0, 1]",
+    "experts": "256",
+    "iterations": "10",
+    "warmup_steps": "1",
+    "gpus": "4,5,6,7",
+    "python": ".venv/bin/python",
+    "timeout": "900"
+  }
+}

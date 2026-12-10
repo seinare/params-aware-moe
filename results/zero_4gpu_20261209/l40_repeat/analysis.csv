@@ -1,0 +1,3 @@
+run_name,status,zero_stage,batch_tokens,peak_allocated_mib,peak_reserved_mib,median_step_ms,median_tokens_per_second,tokens_per_second
+pa_e256_zero0_batch786432,ok,0,786432,45420,46594,1385,567820.9386281589,301188.00505534065
+pa_e256_zero1_batch786432,ok,1,786432,45406,46582,1342,586014.9031296573,303864.6111046714

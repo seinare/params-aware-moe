@@ -85,7 +85,7 @@ ZERO_STAGE=1 bash scripts/train/run_pa_lb0_pd256_e64_e128_e256.sh
   --experts 256
 ```
 
-脚本按 batch 递增运行，每种 ZeRO 配置首次 OOM 后停止继续增大 batch；结果目录保存原始日志、`summary.csv`、`summary.json` 和硬件元数据。吞吐按完整训练迭代的总 tokens / 训练时间计算，峰值显存取四个 rank 的最大值。当前验证状态见 [`results/zero_4gpu_20261209/`](results/zero_4gpu_20261209/README.md)。
+脚本按 batch 递增运行，每种 ZeRO 配置首次 OOM 后停止继续增大 batch；结果目录保存原始日志、`summary.csv`、`summary.json` 和硬件元数据。累计吞吐按完整训练迭代的总 tokens / 训练时间计算；同时保存逐步耗时，并用 step 2 及以后耗时的中位数计算稳态吞吐。峰值显存取四个 rank 的最大值。当前验证状态见 [`results/zero_4gpu_20261209/`](results/zero_4gpu_20261209/README.md)。
 
 对已有 checkpoint 做 2M-token 路由分析：
 

@@ -1,0 +1,545 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+logs/b07a413d-42a8-4f60-a21d-d3808d8f9adf.txt
+val_bpb:enabled tokenizer_kind=sentencepiece tokenizer_path=data/tokenizers/fineweb_1024_bpe.model
+train_loader:dataset:synthetic_sp1024 train_shards:1
+val_loader:shards pattern=data/datasets/synthetic_sp1024/fineweb_val_*.bin tokens:1047552
+model_params:149571648
+world_size:4 grad_accum_steps:2
+sdp_backends:cudnn=False flash=True mem_efficient=False math=False
+compile_model:True compile_fullgraph:True route_metrics:True
+attention_mode:gqa num_heads:8 num_kv_heads:4
+param_aware_moe:enabled router_type:param experts:256 top_k:16 expert_inner_dim:64 activation:relu_square router_m:4 product_dim:256 share_key_proj:True mlp_pools:8 key_detach:True aux_coef:0.01 dense_residual:False expert_parallel:False
+tie_embeddings:True embed_lr:0.05 head_lr:0.0 matrix_lr:0.04 scalar_lr:0.04
+muon_config:backend_steps:5 3d_impl:batched reduce_updates:True zero_stage:0
+optimizer_params:muon:144834560 scalar_adam:4212800 local_expert_muon:0 local_expert_adam:0
+train_batch_tokens:851968 train_seq_len:1024 iterations:6 warmup_steps:1 warmdown_iters:0 max_wallclock_seconds:0.000 profile_step_time:False profile_inner_sections:True final_full_val:False save_checkpoint:False checkpoint_dir:checkpoint
+seed:1337
+[rank2]: Traceback (most recent call last):
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2368, in <module>
+[rank2]:     main()
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2078, in main
+[rank2]:     warmup_loss = model(x, y)
+[rank2]:                   ^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1699, in forward
+[rank2]:     else self._run_ddp_forward(*inputs, **kwargs)
+[rank2]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1524, in _run_ddp_forward
+[rank2]:     return self.module(*inputs, **kwargs)  # type: ignore[index]
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank2]:     return super().__call__(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1024, in compile_wrapper
+[rank2]:     return fn(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 1644, in forward
+[rank2]:     def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank2]:     return super().__call__(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank2]:     return fn(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 949, in call_wrapped
+[rank2]:     return self._wrapped_call(self, *args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 461, in __call__
+[rank2]:     raise e
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 447, in __call__
+[rank2]:     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "<eval_with_key>.184", line 261, in forward
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank2]:     return self._call_impl(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank2]:     return forward_call(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/backends/distributed.py", line 215, in forward
+[rank2]:     x = self.submod(*args)
+[rank2]:         ^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank2]:     return fn(*args, **kwargs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1200, in forward
+[rank2]:     return compiled_fn(full_args)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 566, in runtime_wrapper
+[rank2]:     all_outs = call_func_at_runtime_with_args(
+[rank2]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank2]:     out = normalize_as_list(f(args))
+[rank2]:                             ^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 105, in g
+[rank2]:     return f(*args)
+[rank2]:            ^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/autograd/function.py", line 596, in apply
+[rank2]:     return super().apply(*args, **kwargs)  # type: ignore[misc]
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2503, in forward
+[rank2]:     fw_outs = call_func_at_runtime_with_args(
+[rank2]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank2]:     out = normalize_as_list(f(args))
+[rank2]:                             ^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 894, in wrapper
+[rank2]:     return compiled_fn(runtime_args)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 783, in wrapper
+[rank2]:     return compiled_fn(runtime_args)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1011, in inner_fn
+[rank2]:     outs = compiled_fn(args)
+[rank2]:            ^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 656, in __call__
+[rank2]:     return self.current_callable(inputs)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3401, in run
+[rank2]:     out = model(new_inputs)
+[rank2]:           ^^^^^^^^^^^^^^^^^
+[rank2]:   File "/tmp/torchinductor_xjh/4q/c4qtfksfwoluh5x3w6qtqx5ty3x4v3q7p64rppmp4npb7ktwbhb6.py", line 705, in call
+[rank2]:     buf7 = empty_strided_cuda((1703936, 512), (512, 1), torch.bfloat16)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.62 GiB. GPU 2 has a total capacity of 47.37 GiB of which 920.88 MiB is free. Including non-PyTorch memory, this process has 46.47 GiB memory in use. Of the allocated memory 45.75 GiB is allocated by PyTorch, and 62.43 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2368, in <module>
+[rank1]:     main()
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2078, in main
+[rank1]:     warmup_loss = model(x, y)
+[rank1]:                   ^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1699, in forward
+[rank1]:     else self._run_ddp_forward(*inputs, **kwargs)
+[rank1]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1524, in _run_ddp_forward
+[rank1]:     return self.module(*inputs, **kwargs)  # type: ignore[index]
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank1]:     return super().__call__(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1024, in compile_wrapper
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 1644, in forward
+[rank1]:     def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank1]:     return super().__call__(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 949, in call_wrapped
+[rank1]:     return self._wrapped_call(self, *args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 461, in __call__
+[rank1]:     raise e
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 447, in __call__
+[rank1]:     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "<eval_with_key>.184", line 261, in forward
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank1]:     return self._call_impl(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank1]:     return forward_call(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/backends/distributed.py", line 215, in forward
+[rank1]:     x = self.submod(*args)
+[rank1]:         ^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank1]:     return fn(*args, **kwargs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1200, in forward
+[rank1]:     return compiled_fn(full_args)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 566, in runtime_wrapper
+[rank1]:     all_outs = call_func_at_runtime_with_args(
+[rank1]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank1]:     out = normalize_as_list(f(args))
+[rank1]:                             ^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 105, in g
+[rank1]:     return f(*args)
+[rank1]:            ^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/autograd/function.py", line 596, in apply
+[rank1]:     return super().apply(*args, **kwargs)  # type: ignore[misc]
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2503, in forward
+[rank1]:     fw_outs = call_func_at_runtime_with_args(
+[rank1]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank1]:     out = normalize_as_list(f(args))
+[rank1]:                             ^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 894, in wrapper
+[rank1]:     return compiled_fn(runtime_args)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 783, in wrapper
+[rank1]:     return compiled_fn(runtime_args)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1011, in inner_fn
+[rank1]:     outs = compiled_fn(args)
+[rank1]:            ^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 656, in __call__
+[rank1]:     return self.current_callable(inputs)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3401, in run
+[rank1]:     out = model(new_inputs)
+[rank1]:           ^^^^^^^^^^^^^^^^^
+[rank1]:   File "/tmp/torchinductor_xjh/ng/cng2eee52h22jgc7qm4mspgkx5g42d24h7vumxswwqcamlaid7sf.py", line 705, in call
+[rank1]:     buf7 = empty_strided_cuda((1703936, 512), (512, 1), torch.bfloat16)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.62 GiB. GPU 1 has a total capacity of 47.37 GiB of which 920.88 MiB is free. Including non-PyTorch memory, this process has 46.47 GiB memory in use. Of the allocated memory 45.75 GiB is allocated by PyTorch, and 62.43 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[rank3]: Traceback (most recent call last):
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2368, in <module>
+[rank3]:     main()
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2078, in main
+[rank3]:     warmup_loss = model(x, y)
+[rank3]:                   ^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1699, in forward
+[rank3]:     else self._run_ddp_forward(*inputs, **kwargs)
+[rank3]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1524, in _run_ddp_forward
+[rank3]:     return self.module(*inputs, **kwargs)  # type: ignore[index]
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank3]:     return super().__call__(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1024, in compile_wrapper
+[rank3]:     return fn(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 1644, in forward
+[rank3]:     def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank3]:     return super().__call__(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank3]:     return fn(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 949, in call_wrapped
+[rank3]:     return self._wrapped_call(self, *args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 461, in __call__
+[rank3]:     raise e
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 447, in __call__
+[rank3]:     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "<eval_with_key>.184", line 261, in forward
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank3]:     return self._call_impl(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank3]:     return forward_call(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/backends/distributed.py", line 215, in forward
+[rank3]:     x = self.submod(*args)
+[rank3]:         ^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank3]:     return fn(*args, **kwargs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1200, in forward
+[rank3]:     return compiled_fn(full_args)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 566, in runtime_wrapper
+[rank3]:     all_outs = call_func_at_runtime_with_args(
+[rank3]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank3]:     out = normalize_as_list(f(args))
+[rank3]:                             ^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 105, in g
+[rank3]:     return f(*args)
+[rank3]:            ^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/autograd/function.py", line 596, in apply
+[rank3]:     return super().apply(*args, **kwargs)  # type: ignore[misc]
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2503, in forward
+[rank3]:     fw_outs = call_func_at_runtime_with_args(
+[rank3]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank3]:     out = normalize_as_list(f(args))
+[rank3]:                             ^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 894, in wrapper
+[rank3]:     return compiled_fn(runtime_args)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 783, in wrapper
+[rank3]:     return compiled_fn(runtime_args)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1011, in inner_fn
+[rank3]:     outs = compiled_fn(args)
+[rank3]:            ^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 656, in __call__
+[rank3]:     return self.current_callable(inputs)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3401, in run
+[rank3]:     out = model(new_inputs)
+[rank3]:           ^^^^^^^^^^^^^^^^^
+[rank3]:   File "/tmp/torchinductor_xjh/z6/cz6a25fjvqyfmtvs37yzttpvfqnsw3yvfpqgaepojdbafmiceoi7.py", line 705, in call
+[rank3]:     buf7 = empty_strided_cuda((1703936, 512), (512, 1), torch.bfloat16)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.62 GiB. GPU 3 has a total capacity of 47.37 GiB of which 920.88 MiB is free. Including non-PyTorch memory, this process has 46.47 GiB memory in use. Of the allocated memory 45.75 GiB is allocated by PyTorch, and 62.43 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2368, in <module>
+[rank0]:     main()
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 2078, in main
+[rank0]:     warmup_loss = model(x, y)
+[rank0]:                   ^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1699, in forward
+[rank0]:     else self._run_ddp_forward(*inputs, **kwargs)
+[rank0]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1524, in _run_ddp_forward
+[rank0]:     return self.module(*inputs, **kwargs)  # type: ignore[index]
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank0]:     return super().__call__(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1024, in compile_wrapper
+[rank0]:     return fn(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/train_gpt.py", line 1644, in forward
+[rank0]:     def forward(self, input_ids: Tensor, target_ids: Tensor) -> Tensor:
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 472, in __call__
+[rank0]:     return super().__call__(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank0]:     return fn(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 949, in call_wrapped
+[rank0]:     return self._wrapped_call(self, *args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 461, in __call__
+[rank0]:     raise e
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/fx/graph_module.py", line 447, in __call__
+[rank0]:     return super(self.cls, obj).__call__(*args, **kwargs)  # type: ignore[misc]
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "<eval_with_key>.184", line 261, in forward
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/backends/distributed.py", line 215, in forward
+[rank0]:     x = self.submod(*args)
+[rank0]:         ^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+[rank0]:     return fn(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/aot_autograd.py", line 1200, in forward
+[rank0]:     return compiled_fn(full_args)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 566, in runtime_wrapper
+[rank0]:     all_outs = call_func_at_runtime_with_args(
+[rank0]:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank0]:     out = normalize_as_list(f(args))
+[rank0]:                             ^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 105, in g
+[rank0]:     return f(*args)
+[rank0]:            ^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/autograd/function.py", line 596, in apply
+[rank0]:     return super().apply(*args, **kwargs)  # type: ignore[misc]
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2503, in forward
+[rank0]:     fw_outs = call_func_at_runtime_with_args(
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+[rank0]:     out = normalize_as_list(f(args))
+[rank0]:                             ^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 894, in wrapper
+[rank0]:     return compiled_fn(runtime_args)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 783, in wrapper
+[rank0]:     return compiled_fn(runtime_args)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1011, in inner_fn
+[rank0]:     outs = compiled_fn(args)
+[rank0]:            ^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/output_code.py", line 656, in __call__
+[rank0]:     return self.current_callable(inputs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/_inductor/utils.py", line 3401, in run
+[rank0]:     out = model(new_inputs)
+[rank0]:           ^^^^^^^^^^^^^^^^^
+[rank0]:   File "/tmp/torchinductor_xjh/lk/clky7qygrnhmvloixsegkv5vhvhard6aduu5xt64fz5ddvj5vmgn.py", line 705, in call
+[rank0]:     buf7 = empty_strided_cuda((1703936, 512), (512, 1), torch.bfloat16)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.62 GiB. GPU 0 has a total capacity of 47.37 GiB of which 920.88 MiB is free. Including non-PyTorch memory, this process has 46.47 GiB memory in use. Of the allocated memory 45.75 GiB is allocated by PyTorch, and 62.43 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[rank0]:[W1210 15:30:24.289525540 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+W1210 15:30:25.616000 4176259 /data1/xjh/envs/stacks/py311-torch2.11.0-a54bb1d3/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 4176393 closing signal SIGTERM
+W1210 15:30:25.616000 4176259 /data1/xjh/envs/stacks/py311-torch2.11.0-a54bb1d3/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 4176394 closing signal SIGTERM
+W1210 15:30:25.616000 4176259 /data1/xjh/envs/stacks/py311-torch2.11.0-a54bb1d3/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 4176396 closing signal SIGTERM
+E1210 15:30:26.094000 4176259 /data1/xjh/envs/stacks/py311-torch2.11.0-a54bb1d3/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 2 (pid: 4176395) of binary: /data1/xjh/code/params-aware-moe-zero-20261209/.venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/run.py", line 994, in <module>
+    main()
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/run.py", line 990, in main
+    run(args)
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/run.py", line 981, in run
+    elastic_launch(
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/xjh/code/params-aware-moe-zero-20261209/.venv/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+train_gpt.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-10_15:30:26
+  host      : localhost
+  rank      : 0 (local_rank: 0)
+  exitcode  : -15 (pid: 4176393)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 4176393
+[2]:
+  time      : 2026-12-10_15:30:26
+  host      : localhost
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 4176394)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[3]:
+  time      : 2026-12-10_15:30:26
+  host      : localhost
+  rank      : 3 (local_rank: 3)
+  exitcode  : 1 (pid: 4176396)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-10_15:30:25
+  host      : localhost
+  rank      : 2 (local_rank: 2)
+  exitcode  : 1 (pid: 4176395)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

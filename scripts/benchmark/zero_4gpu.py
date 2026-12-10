@@ -6,6 +6,7 @@ import json
 import os
 import re
 import signal
+import statistics
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -131,6 +132,13 @@ def run_one(args, zero_stage, batch_tokens, run_dir):
     train_time_ms = int(train_time[0]) if train_time else None
     step_avg_ms = float(train_time[1]) if train_time else None
     throughput = batch_tokens * steps * 1000 / train_time_ms if train_time_ms else None
+    cumulative_times = [
+        int(value)
+        for value in re.findall(r"step:\d+/" + str(args.iterations) + r" train_loss:.*?train_time:(\d+)ms", text)
+    ]
+    step_times_ms = [end - start for start, end in zip(cumulative_times, cumulative_times[1:])]
+    median_step_ms = statistics.median(step_times_ms) if step_times_ms else None
+    median_tokens_per_second = batch_tokens * 1000 / median_step_ms if median_step_ms else None
     return {
         "run_name": run_name,
         "status": status,
@@ -142,6 +150,9 @@ def run_one(args, zero_stage, batch_tokens, run_dir):
         "train_time_ms": train_time_ms,
         "step_avg_ms": step_avg_ms,
         "tokens_per_second": throughput,
+        "step_times_ms": step_times_ms,
+        "median_step_ms": median_step_ms,
+        "median_tokens_per_second": median_tokens_per_second,
         "peak_allocated_mib": int(memory[0]) if memory else None,
         "peak_reserved_mib": int(memory[1]) if memory else None,
         "wall_seconds": wall_seconds,

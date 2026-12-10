@@ -1,0 +1,27 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+logs/4154af30-05f1-4030-a41e-7b332aeb3bac.txt
+val_bpb:enabled tokenizer_kind=sentencepiece tokenizer_path=data/tokenizers/fineweb_1024_bpe.model
+train_loader:dataset:synthetic_sp1024 train_shards:1
+val_loader:shards pattern=data/datasets/synthetic_sp1024/fineweb_val_*.bin tokens:1047552
+model_params:149571648
+world_size:4 grad_accum_steps:2
+sdp_backends:cudnn=False flash=True mem_efficient=False math=False
+compile_model:True compile_fullgraph:True route_metrics:True
+attention_mode:gqa num_heads:8 num_kv_heads:4
+param_aware_moe:enabled router_type:param experts:256 top_k:16 expert_inner_dim:64 activation:relu_square router_m:4 product_dim:256 share_key_proj:True mlp_pools:8 key_detach:True aux_coef:0.01 dense_residual:False expert_parallel:False
+tie_embeddings:True embed_lr:0.05 head_lr:0.0 matrix_lr:0.04 scalar_lr:0.04
+muon_config:backend_steps:5 3d_impl:batched reduce_updates:True zero_stage:1
+optimizer_params:muon:144834560 scalar_adam:4212800 local_expert_muon:0 local_expert_adam:0
+train_batch_tokens:720896 train_seq_len:1024 iterations:6 warmup_steps:1 warmdown_iters:0 max_wallclock_seconds:0.000 profile_step_time:False profile_inner_sections:True final_full_val:False save_checkpoint:False checkpoint_dir:checkpoint
+seed:1337
+warmup_step:1/1
+step:1/6 train_loss:7.0269 ce_loss:6.9468 aux_loss:0.0801 train_time:13899ms step_avg:13899.27ms route_entropy:0.863 max_over_mean:4.39 dead_frac:0.053 gate_entropy:2.773
+step:2/6 train_loss:19.7033 ce_loss:19.6232 aux_loss:0.0801 train_time:15212ms step_avg:7606.04ms route_entropy:0.913 max_over_mean:5.21 dead_frac:0.020 gate_entropy:2.773
+step:3/6 train_loss:7.6825 ce_loss:7.6025 aux_loss:0.0801 train_time:16530ms step_avg:5510.05ms route_entropy:0.952 max_over_mean:3.19 dead_frac:0.020 gate_entropy:2.773
+step:4/6 train_loss:9.7308 ce_loss:9.6507 aux_loss:0.0801 train_time:17810ms step_avg:4452.51ms route_entropy:0.887 max_over_mean:5.81 dead_frac:0.109 gate_entropy:2.773
+step:5/6 train_loss:8.9226 ce_loss:8.8406 aux_loss:0.0820 train_time:19101ms step_avg:3820.13ms route_entropy:0.870 max_over_mean:5.31 dead_frac:0.092 gate_entropy:2.773
+step:6/6 train_loss:7.0552 ce_loss:6.9590 aux_loss:0.0962 train_time:20285ms step_avg:3380.82ms route_entropy:0.690 max_over_mean:13.99 dead_frac:0.571 gate_entropy:2.773
+peak memory allocated: 41736 MiB reserved: 42778 MiB (max across ranks; rank0=41612/42778 MiB)
