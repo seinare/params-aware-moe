@@ -23,6 +23,9 @@ class ModelSpec:
     product_dim: int = 128
     router_m: int = 4
     aux_coef: float = 0.0
+    share_router_key_embed: bool = False
+    share_router_query: bool = False
+    router_query_groups: int = 1
 
 
 def infer_spec(path: Path) -> ModelSpec | None:
@@ -41,6 +44,11 @@ def infer_spec(path: Path) -> ModelSpec | None:
             aux_coef=0.01,
         )
     if "pa_" in name or "pa_e" in name:
+        # Four-card scaling runs encode E and m in the name. load_model reads
+        # the actual query/key dimensions and top-k from the checkpoint.
+        scaling = re.search(r"pa_e(\d+)_m(\d+)_lb0(?:_|$)", name)
+        if scaling:
+            return ModelSpec(name, path, "param", int(scaling[1]), router_m=int(scaling[2]))
         match = re.search(r"pa_e(\d+)k(\d+).*?pd(\d+)", name)
         if not match:
             return None
@@ -95,6 +103,9 @@ def build_model(spec: ModelSpec, device: torch.device) -> train_gpt.GPT:
         router_m=spec.router_m,
         router_product_dim=spec.product_dim,
         share_router_key_proj=True,
+        share_router_key_embed=spec.share_router_key_embed,
+        share_router_query=spec.share_router_query,
+        router_query_groups=spec.router_query_groups,
         num_mlp_pools=8,
         router_key_detach=True,
         router_aux_loss_coef=spec.aux_coef,
@@ -105,16 +116,26 @@ def build_model(spec: ModelSpec, device: torch.device) -> train_gpt.GPT:
     ).to(device)
 
 
-def state_load(model: torch.nn.Module, checkpoint: Path, device: torch.device) -> None:
-    obj = torch.load(checkpoint, map_location="cpu")
-    state = unwrap_state_dict(obj)
+def load_model(spec: ModelSpec, device: torch.device) -> train_gpt.GPT:
+    checkpoint = torch.load(spec.checkpoint, map_location="cpu")
+    state = unwrap_state_dict(checkpoint)
+    if spec.router_type == "param":
+        probes = state["blocks.0.mlp.key_embed"]
+        spec.share_router_key_embed = probes.ndim == 2
+        spec.router_m = probes.size(-2)
+        spec.share_router_query = "blocks.0.mlp.query_scale" in state
+        spec.product_dim = state["blocks.0.mlp.key_proj"].size(-1)
+        if spec.share_router_query:
+            spec.router_query_groups = state["blocks.0.mlp.query.weight"].size(0) // spec.product_dim
+        spec.top_k = checkpoint.get("config", {}).get("moe_top_k", spec.top_k)
+    model = build_model(spec, device)
     missing, unexpected = model.load_state_dict(state, strict=False)
     serious_missing = [k for k in missing if not k.endswith(("route_counts", "route_prob_sums", "route_gate_entropy_sum", "route_token_count"))]
     if serious_missing or unexpected:
         raise RuntimeError(
-            f"load_state_dict mismatch for {checkpoint}: missing={serious_missing[:8]} unexpected={unexpected[:8]}"
+            f"load_state_dict mismatch for {spec.checkpoint}: missing={serious_missing[:8]} unexpected={unexpected[:8]}"
         )
-    model.to(device)
+    return model
 
 
 def empty_stats(num_layers: int, num_experts: int, device: torch.device):
@@ -129,8 +150,7 @@ def empty_stats(num_layers: int, num_experts: int, device: torch.device):
 def record_router(module, x, layer_idx: int, stats):
     bsz, seqlen, dim = x.shape
     if isinstance(module, train_gpt.ParamAwareMoE):
-        q = module.query(x).view(bsz, seqlen, module.router_m, module.router_product_dim)
-        q = F.rms_norm(q, (q.size(-1),))
+        q = module.make_queries(x)
         expert_key_act = module.pool.make_keys(module.key_embed, module.router_key_detach)
         if module.share_key_proj:
             keys = torch.einsum("emh,hp->emp", expert_key_act, module.key_proj).to(dtype=q.dtype)
@@ -262,6 +282,9 @@ def summarize(spec: ModelSpec, stats, out_dir: Path) -> dict:
     return {
         "model": spec.name,
         "layers": gate_mean.size(0),
+        "share_router_key_embed": spec.share_router_key_embed,
+        "share_router_query": spec.share_router_query,
+        "router_query_groups": spec.router_query_groups if spec.share_router_query else spec.router_m,
         "experts": gate_mean.size(1),
         "tokens": int(stats["tokens"][0].item()),
         "gate_entropy_norm_mean": sum(r["gate_entropy_norm"] for r in rows) / len(rows),
@@ -297,8 +320,7 @@ def main() -> None:
     summary = []
     for spec in specs:
         print(f"=== {spec.name} router={spec.router_type} E={spec.num_experts} K={spec.top_k} P={spec.product_dim}", flush=True)
-        model = build_model(spec, device)
-        state_load(model, spec.checkpoint, device)
+        model = load_model(spec, device)
         model.eval()
         stats = empty_stats(8, spec.num_experts, device)
         with torch.no_grad():

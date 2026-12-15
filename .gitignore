@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+/tests/
 
 # Large/generated experiment assets.
 data/datasets/

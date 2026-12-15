@@ -9,6 +9,7 @@
 - 在 E=32/64/128/256、LB=0/0.01 的 8 组配对比较中，PA 的 BPB 均低于 Linear，优势为 **0.0186–0.0263 BPB**。
 - 最佳配置为 PA E256、top-16、product dim=256、LB=0.01：**1.684696 CE / 0.994241 BPB**。
 - 完整结论、实验限制和下一步见 [实验报告](docs/experiment_report.md)（[PDF](docs/experiment_report.pdf)）。
+- 后续 18 组实验比较了探针共享、query 分组和专家池规模，见 [PA-MoE 探针扩展实验（2026-12-15）](docs/probe_scaling_20261215/README.md)。
 - 可分析的指标、路由张量、图表和最终训练日志见 [结果索引](results/README.md)。
 
 ## 目录结构
@@ -62,6 +63,20 @@ bash scripts/train/run_after_dense_m4_linear128_256_pa32pd128.sh
 ```
 
 这些脚本会串行启动多个完整 10B-token 作业，不是快速 smoke test。可用 `PYTHON_BIN` 覆盖默认的 `.venv/bin/python`；具体环境变量直接保存在各脚本中。
+
+PA 的 `SHARE_ROUTER_KEY_EMBED=1` 让每层的专家共用一组可学习探针 `[ROUTER_M, MODEL_DIM]`。每个专家仍用自己的上投影和激活生成 key。默认值 0 使用原有的每专家探针。这个开关与控制后续 key 投影的 `SHARE_ROUTER_KEY_PROJ` 独立。
+
+PA 的 `SHARE_ROUTER_QUERY=1` 让同一层的所有探针共用一个 token 投影 `q = W_q x`。探针 `m` 用自己的可学习向量 `g_m` 生成 `RMSNorm(q * g_m)`，其中 `*` 为逐维相乘。各探针分别给专家打分，在专家维度做 softmax 后对探针取平均，再选 top-k。`query_scale` 的形状为 `[ROUTER_M, ROUTER_PRODUCT_DIM]`，初始化为全 1，默认使用 FP32 和已有的 scalar Adam 参数组。该开关默认关闭，可与 `SHARE_ROUTER_KEY_EMBED=1` 同时启用。
+
+启用共享 query 后，`ROUTER_QUERY_GROUPS` 指定每层的基础 query 投影数，默认 1，必须为 `ROUTER_M` 的正因子。例如 `ROUTER_QUERY_GROUPS=4 ROUTER_M=16` 让每个基础投影服务连续的 4 个探针，每个探针仍保留自己的逐维缩放。
+
+在相同 LB=0 配置下运行共享探针版本：
+
+```bash
+SHARE_ROUTER_KEY_EMBED=1 bash scripts/train/run_pa_lb0_pd256_e64_e128_e256.sh
+```
+
+该命令依次训练 E64、E128、E256，运行名带 `_shared_probe`，各自保存到独立的 checkpoint 子目录。下方路由分析命令会根据 checkpoint 中的探针形状识别两种布局。
 
 对已有 checkpoint 做 2M-token 路由分析：
 

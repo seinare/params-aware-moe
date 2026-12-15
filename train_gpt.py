@@ -203,6 +203,9 @@ class Hyperparameters:
     router_m = int(os.environ.get("ROUTER_M", 1))
     router_product_dim = int(os.environ.get("ROUTER_PRODUCT_DIM", 128))
     share_router_key_proj = bool(int(os.environ.get("SHARE_ROUTER_KEY_PROJ", "0")))
+    share_router_key_embed = bool(int(os.environ.get("SHARE_ROUTER_KEY_EMBED", "0")))
+    share_router_query = bool(int(os.environ.get("SHARE_ROUTER_QUERY", "0")))
+    router_query_groups = int(os.environ.get("ROUTER_QUERY_GROUPS", "1"))
     num_mlp_pools = int(os.environ.get("NUM_MLP_POOLS", 1))
     router_key_detach = bool(int(os.environ.get("ROUTER_KEY_DETACH", "0")))
     router_aux_loss_coef = float(os.environ.get("ROUTER_AUX_LOSS_COEF", 0.0))
@@ -486,7 +489,7 @@ CONTROL_TENSOR_NAME_PATTERNS = tuple(
     pattern
     for pattern in os.environ.get(
         "CONTROL_TENSOR_NAME_PATTERNS",
-        "attn_scale,attn_scales,mlp_scale,mlp_scales,resid_mix,resid_mixes,q_gain,skip_weight,skip_weights",
+        "attn_scale,attn_scales,mlp_scale,mlp_scales,resid_mix,resid_mixes,q_gain,skip_weight,skip_weights,query_scale",
     ).split(",")
     if pattern
 )
@@ -998,6 +1001,8 @@ class FineGrainedMLPPool(nn.Module):
 
     def make_keys(self, key_embed: Tensor, detach: bool) -> Tensor:
         up_weight = self.up_weight.detach() if detach else self.up_weight
+        if key_embed.ndim == 2:  # One [probe, dim] matrix shared by this layer's experts.
+            return self.activate(torch.einsum("md,eod->emo", key_embed, up_weight))
         return self.activate(torch.einsum("emd,eod->emo", key_embed, up_weight))
 
     def selected_forward(self, x_flat: Tensor, expert_idx: Tensor, gates: Tensor) -> Tensor:
@@ -1163,6 +1168,9 @@ class ParamAwareMoE(nn.Module):
         use_dense_residual: bool,
         dense_residual_mult: int,
         mlp_activation: str,
+        share_router_key_embed: bool = False,
+        share_router_query: bool = False,
+        router_query_groups: int = 1,
     ):
         super().__init__()
         if top_k <= 0 or top_k > pool.num_experts:
@@ -1180,8 +1188,16 @@ class ParamAwareMoE(nn.Module):
         self.aux_loss_coef = aux_loss_coef
         self.route_metrics_enabled = route_metrics
         self.score_scale = 1.0 / math.sqrt(router_product_dim)
-        self.query = CastedLinear(dim, router_m * router_product_dim, bias=False)
-        self.key_embed = nn.Parameter(torch.empty(pool.local_num_experts, router_m, dim))
+        if not share_router_query and router_query_groups != 1:
+            raise ValueError("ROUTER_QUERY_GROUPS requires SHARE_ROUTER_QUERY=1")
+        if router_query_groups <= 0 or router_m % router_query_groups != 0:
+            raise ValueError("ROUTER_QUERY_GROUPS must be a positive divisor of ROUTER_M")
+        self.query_groups = router_query_groups if share_router_query else router_m
+        query_width = self.query_groups * router_product_dim
+        self.query = CastedLinear(dim, query_width, bias=False)
+        self.query_scale = nn.Parameter(torch.ones(router_m, router_product_dim)) if share_router_query else None
+        probe_shape = (router_m, dim) if share_router_key_embed else (pool.local_num_experts, router_m, dim)
+        self.key_embed = nn.Parameter(torch.empty(probe_shape))
         key_proj_shape = (
             (pool.inner_dim, router_product_dim)
             if share_key_proj
@@ -1203,6 +1219,14 @@ class ParamAwareMoE(nn.Module):
         nn.init.normal_(self.key_embed, mean=0.0, std=1.0 / math.sqrt(self.key_embed.size(-1)))
         nn.init.kaiming_uniform_(self.key_proj, a=math.sqrt(5))
 
+    def make_queries(self, x: Tensor) -> Tensor:
+        q = self.query(x).unflatten(-1, (self.query_groups, self.router_product_dim))
+        if self.query_scale is not None:
+            # Consecutive probes share one projection and retain their own feature scales.
+            scales = self.query_scale.to(dtype=q.dtype).unflatten(0, (self.query_groups, -1))
+            q = (q.unsqueeze(-2) * scales).flatten(-3, -2)
+        return F.rms_norm(q, (self.router_product_dim,))
+
     def load_balance_loss(self, probs: Tensor, top_idx: Tensor) -> Tensor:
         # Switch-style auxiliary loss. probs is dense softmax mass; selected traffic is counted sparsely.
         mean_prob = probs.float().mean(dim=(0, 1))
@@ -1220,8 +1244,7 @@ class ParamAwareMoE(nn.Module):
         x_route = x
 
         with profile_section("router_query"):
-            q = self.query(x_route).view(bsz_route, seqlen_route, self.router_m, self.router_product_dim)
-            q = F.rms_norm(q, (q.size(-1),))
+            q = self.make_queries(x_route)
         with profile_section("router_key"):
             expert_key_act = self.pool.make_keys(self.key_embed, self.router_key_detach)
             if self.share_key_proj:
@@ -1350,6 +1373,9 @@ class Block(nn.Module):
         use_dense_mlp_residual: bool = False,
         dense_mlp_residual_mult: int = 1,
         moe_router_type: str = "param",
+        share_router_key_embed: bool = False,
+        share_router_query: bool = False,
+        router_query_groups: int = 1,
     ):
         super().__init__()
         self.attn_norm = RMSNorm()
@@ -1371,6 +1397,9 @@ class Block(nn.Module):
                 use_dense_mlp_residual,
                 dense_mlp_residual_mult,
                 mlp_activation,
+                share_router_key_embed=share_router_key_embed,
+                share_router_query=share_router_query,
+                router_query_groups=router_query_groups,
             )
         elif moe_router_type == "linear":
             self.mlp = LinearRouterMoE(
@@ -1432,6 +1461,9 @@ class GPT(nn.Module):
         use_dense_mlp_residual: bool = False,
         dense_mlp_residual_mult: int = 1,
         moe_router_type: str = "param",
+        share_router_key_embed: bool = False,
+        share_router_query: bool = False,
+        router_query_groups: int = 1,
     ):
         super().__init__()
         if logit_softcap <= 0.0:
@@ -1488,6 +1520,9 @@ class GPT(nn.Module):
                     use_dense_mlp_residual,
                     dense_mlp_residual_mult,
                     moe_router_type,
+                    share_router_key_embed=share_router_key_embed,
+                    share_router_query=share_router_query,
+                    router_query_groups=router_query_groups,
                 )
                 for i in range(num_layers)
             ]
@@ -1758,6 +1793,9 @@ def main() -> None:
         router_m=args.router_m,
         router_product_dim=args.router_product_dim,
         share_router_key_proj=args.share_router_key_proj,
+        share_router_key_embed=args.share_router_key_embed,
+        share_router_query=args.share_router_query,
+        router_query_groups=args.router_query_groups,
         num_mlp_pools=args.num_mlp_pools,
         router_key_detach=args.router_key_detach,
         router_aux_loss_coef=args.router_aux_loss_coef,
@@ -1789,7 +1827,8 @@ def main() -> None:
     block_named_params = list(base_model.blocks.named_parameters())
     def is_local_expert_param(name: str) -> bool:
         return args.use_expert_parallel and (
-            "key_embed" in name or "pool.up_weight" in name or "pool.down_weight" in name
+            ("key_embed" in name and not args.share_router_key_embed)
+            or "pool.up_weight" in name or "pool.down_weight" in name
         )
 
     matrix_params = [
@@ -1893,6 +1932,8 @@ def main() -> None:
             f"param_aware_moe:enabled router_type:{args.moe_router_type} experts:{args.num_experts} top_k:{args.moe_top_k} "
             f"expert_inner_dim:{args.expert_inner_dim} activation:{args.mlp_activation} router_m:{args.router_m} "
             f"product_dim:{args.router_product_dim} share_key_proj:{args.share_router_key_proj} "
+            f"share_key_embed:{args.share_router_key_embed} share_query:{args.share_router_query} "
+            f"query_groups:{args.router_query_groups if args.share_router_query else args.router_m} "
             f"mlp_pools:{args.num_mlp_pools} key_detach:{args.router_key_detach} "
             f"aux_coef:{args.router_aux_loss_coef} dense_residual:{args.use_dense_mlp_residual} "
             f"expert_parallel:{args.use_expert_parallel}"
