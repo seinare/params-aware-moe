@@ -1,0 +1,3 @@
+run_name,status,return_code,zero_stage,experts,batch_tokens,steps,train_time_ms,step_avg_ms,tokens_per_second,peak_allocated_mib,peak_reserved_mib,wall_seconds,log,cuda_visible_devices
+pa_e256_zero0_batch786432,ok,0,0,256,786432,10,26111,2611.07,301188.00505534065,45420,46594,76.34206097945571,results/l40_repeat/run_20261210T073242Z/pa_e256_zero0_batch786432.log,"4,5,6,7"
+pa_e256_zero1_batch786432,ok,0,1,256,786432,10,25881,2588.08,303864.6111046714,45406,46582,74.23033177107573,results/l40_repeat/run_20261210T073242Z/pa_e256_zero1_batch786432.log,"4,5,6,7"

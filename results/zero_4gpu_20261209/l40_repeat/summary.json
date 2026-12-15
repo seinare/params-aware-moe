@@ -1,0 +1,52 @@
+[
+  {
+    "run_name": "pa_e256_zero0_batch786432",
+    "status": "ok",
+    "return_code": 0,
+    "zero_stage": 0,
+    "experts": 256,
+    "batch_tokens": 786432,
+    "steps": 10,
+    "train_time_ms": 26111,
+    "step_avg_ms": 2611.07,
+    "tokens_per_second": 301188.00505534065,
+    "peak_allocated_mib": 45420,
+    "peak_reserved_mib": 46594,
+    "wall_seconds": 76.34206097945571,
+    "log": "results/l40_repeat/run_20261210T073242Z/pa_e256_zero0_batch786432.log",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "torch.distributed.run",
+      "--standalone",
+      "--nproc_per_node=4",
+      "train_gpt.py"
+    ],
+    "cuda_visible_devices": "4,5,6,7"
+  },
+  {
+    "run_name": "pa_e256_zero1_batch786432",
+    "status": "ok",
+    "return_code": 0,
+    "zero_stage": 1,
+    "experts": 256,
+    "batch_tokens": 786432,
+    "steps": 10,
+    "train_time_ms": 25881,
+    "step_avg_ms": 2588.08,
+    "tokens_per_second": 303864.6111046714,
+    "peak_allocated_mib": 45406,
+    "peak_reserved_mib": 46582,
+    "wall_seconds": 74.23033177107573,
+    "log": "results/l40_repeat/run_20261210T073242Z/pa_e256_zero1_batch786432.log",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "torch.distributed.run",
+      "--standalone",
+      "--nproc_per_node=4",
+      "train_gpt.py"
+    ],
+    "cuda_visible_devices": "4,5,6,7"
+  }
+]

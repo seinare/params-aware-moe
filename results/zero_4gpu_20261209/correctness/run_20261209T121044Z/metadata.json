@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-12-09T12:10:46.912111+00:00",
+  "gpu_info": "0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 550.107.02\n1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 550.107.02\n2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 550.107.02\n3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 550.107.02\n",
+  "torch_info": "2.10.0+cu128 12.8",
+  "args": {
+    "data_path": "data/datasets/synthetic_sp1024",
+    "tokenizer_path": "data/tokenizers/fineweb_1024_bpe.model",
+    "out_dir": "results/smoke_fixed",
+    "batch_tokens": "[8192]",
+    "zero_stages": "[0, 1]",
+    "experts": "32",
+    "iterations": "2",
+    "warmup_steps": "1",
+    "gpus": "0,1,2,3",
+    "python": ".venv/bin/python",
+    "timeout": "900"
+  }
+}
