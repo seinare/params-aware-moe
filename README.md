@@ -10,6 +10,7 @@
 - 最佳配置为 PA E256、top-16、product dim=256、LB=0.01：**1.684696 CE / 0.994241 BPB**。
 - 完整结论、实验限制和下一步见 [实验报告](docs/experiment_report.md)（[PDF](docs/experiment_report.pdf)）。
 - 后续 18 组实验比较了探针共享、query 分组和专家池规模，见 [PA-MoE 探针扩展实验（2026-12-15）](docs/probe_scaling_20261215/README.md)。
+- 22 组预训练实验和 7 个模型的冻结干预分析了浅层专家高权重、低输出的现象，见 [PA-MoE 浅层专家与路由实验（2026-12-24）](docs/shallow_experts_20261224/README.md)。
 - 可分析的指标、路由张量、图表和最终训练日志见 [结果索引](results/README.md)。
 
 ## 目录结构
